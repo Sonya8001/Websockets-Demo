@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+    <body>
+        <h1>Live Messages</h1>
+
+        <h2>What's your name?</h2>
+        <input id="username" placeholder="Type your username" />
+        <h2>Type a message</h2>
+        <input id="msg" placeholder="Type a message" />
+
+        <ul id="messages"></ul>
+
+        <script>
+            const usernameInput = document.getElementById("username");
+            const msg = document.getElementById("msg");
+            const messages = document.getElementById("messages");
+
+            const socket = new WebSocket(location.origin.replace("http", "ws"));
+
+            socket.onmessage = (event) => {
+                const li = document.createElement("li");
+                li.textContent = event.data;
+                messages.appendChild(li);
+            };
+
+            msg.addEventListener("keydown", (e) => {
+                if (e.key !== "Enter") return;
+
+                const name = usernameInput.value.trim();
+                const text = msg.value.trim();
+                if (!text) return;
+
+                socket.send(`${name || "Anonymous"}: ${text}`);
+                msg.value = "";
+            });
+        </script>
+    </body>
+</html>
